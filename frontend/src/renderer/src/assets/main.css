@@ -155,6 +155,10 @@ code {
   }
 }
 
+.cesium-viewer-bottom {
+  display: none !important;
+}
+
 @media (max-width: 720px) {
   .text {
     font-size: 20px;

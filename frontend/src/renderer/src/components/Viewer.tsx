@@ -6,10 +6,11 @@ import { LuWind } from 'react-icons/lu'
 import { IoRainy } from 'react-icons/io5'
 import { IoCloudSharp } from 'react-icons/io5'
 import { TbTemperatureCelsius } from 'react-icons/tb'
+import { MdOutlineDoNotDisturbAlt } from 'react-icons/md'
 import { Button } from '@mantine/core'
 
 const Earth = () => {
-  const [layerType, setLayerType] = useState<string>('clouds')
+  const [layerType, setLayerType] = useState<string>('clear')
   const [imageryProvider, setImageryProvider] = useState<UrlTemplateImageryProvider | null>(null)
 
   const googleProvider = useMemo(
@@ -26,29 +27,30 @@ const Earth = () => {
     clouds: `https://tile.openweathermap.org/map/clouds_new/{z}/{x}/{y}.png?appid=${import.meta.env.VITE_WEATHER_KEY}`,
     rain: `https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=${import.meta.env.VITE_WEATHER_KEY}`,
     wind: `https://tile.openweathermap.org/map/wind_new/{z}/{x}/{y}.png?appid=${import.meta.env.VITE_WEATHER_KEY}`,
-    temp: `https://tile.openweathermap.org/map/temp_new/{z}/{x}/{y}.png?appid=${import.meta.env.VITE_WEATHER_KEY}`
+    temp: `https://tile.openweathermap.org/map/temp_new/{z}/{x}/{y}.png?appid=${import.meta.env.VITE_WEATHER_KEY}`,
+    clear: ''
   }
 
   useEffect(() => {
     const setInitials = async () => {
       //setup cesium viewer
       Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_TOKEN
-      //default to clouds
-      setLayerType('clouds')
     }
     setInitials()
   }, [])
 
   useEffect(() => {
     const setData = () => {
-      setImageryProvider(
-        new UrlTemplateImageryProvider({
-          url: layerUrls[layerType],
-          minimumLevel: 0,
-          maximumLevel: 6,
-          credit: 'OpenWeatherMap'
-        })
-      )
+      if (layerType !== 'clear') {
+        setImageryProvider(
+          new UrlTemplateImageryProvider({
+            url: layerUrls[layerType],
+            minimumLevel: 0,
+            maximumLevel: 6,
+            credit: 'OpenWeatherMap'
+          })
+        )
+      }
     }
     setData()
   }, [layerType])
@@ -61,6 +63,7 @@ const Earth = () => {
           radius="md"
           variant="default"
           justify="center"
+          title="Clouds"
           onClick={() => setLayerType('clouds')}
         >
           <IoCloudSharp />
@@ -71,6 +74,7 @@ const Earth = () => {
           variant="default"
           justify="center"
           className="w-40"
+          title="Preciptation"
           onClick={() => setLayerType('rain')}
         >
           <IoRainy />
@@ -81,6 +85,7 @@ const Earth = () => {
           variant="default"
           justify="center"
           className="w-40"
+          title="Winds"
           onClick={() => setLayerType('wind')}
         >
           <LuWind />
@@ -91,9 +96,24 @@ const Earth = () => {
           variant="default"
           justify="center"
           className="w-40"
+          title="Temp Zones"
           onClick={() => setLayerType('temp')}
         >
           <TbTemperatureCelsius />
+        </Button>
+        <Button
+          size="md"
+          radius="md"
+          variant="default"
+          justify="center"
+          className="w-40"
+          title="clear"
+          onClick={() => {
+            setLayerType('clear')
+            setImageryProvider(null)
+          }}
+        >
+          <MdOutlineDoNotDisturbAlt />
         </Button>
       </section>
       <Viewer
@@ -110,7 +130,9 @@ const Earth = () => {
         style={{ position: 'relative', width: '100vw', height: '100vh', borderRadius: '15px' }}
       >
         <ImageryLayer imageryProvider={googleProvider} />
-        {imageryProvider && <ImageryLayer imageryProvider={imageryProvider} alpha={0.6} />}
+        {imageryProvider && (
+          <ImageryLayer key={layerType} imageryProvider={imageryProvider} alpha={0.9} />
+        )}
       </Viewer>
     </div>
   )
